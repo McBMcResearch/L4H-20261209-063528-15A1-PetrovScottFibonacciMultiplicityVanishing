@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-063528-15A1-PetrovScottFibonacciMultiplicityVanishing",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$. For a word $w\\in YF_n$, let $h(w)$ count its twos. For $1\\le j\\le h(w)$, let $r_j(w)$ be the number of consecutive ones immediately after the $j$-th two, stopping at the next two or the end of the word.\n\nProve that for every $n\\ge 1$ and $u,v\\in YF_n$, the multiplicity $N_{u,v}$ vanishes exactly when $h(u)\\ne h(v)$ or there exists $1\\le j\\le\\min(h(u),h(v))$ such that $r_j(u)<r_j(v)$. The runs may have length zero, and the second condition has no index when either word contains no two.",
+          "title": "Petrov–Scott Problem 8.23 on vanishing Fibonacci multiplicities",
+          "value": "The criterion determines the exact support of the Stieltjes moment multiplicity matrix directly from the two words at each weight."
+        },
+        "zh": {
+          "statement": "对每个整数 $n\\ge 1$，以 $YF_n$ 表示字母取自 $1,2$ 且字母和为 $n$ 的词的集合。对 $w\\in YF_n$，以 $h(w)$ 表示 $w$ 中字母 $2$ 的个数。对 $1\\le j\\le h(w)$，以 $r_j(w)$ 表示紧接在第 $j$ 个 $2$ 后的连续 $1$ 的个数，到下一个 $2$ 或词尾为止。\n\n证明对所有 $n\\ge 1$ 及 $u,v\\in YF_n$，重数 $N_{u,v}$ 为零的充要条件是 $h(u)\\ne h(v)$，或存在 $1\\le j\\le\\min(h(u),h(v))$ 使 $r_j(u)<r_j(v)$。连续段的长度可以为零，且任一词不含 $2$ 时第二个条件没有可取的下标。",
+          "title": "Petrov–Scott 问题 8.23 的斐波那契重数零项刻画",
+          "value": "这一充要条件在任意权重下直接由两个词确定 Stieltjes 矩重数矩阵的所有非零项。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Leonid Petrov",
+          "Jeanne Scott"
+        ],
+        "locator": "arXiv:2412.21126v2, §8.5, p. 47, Problem 8.23, final sentence, and Definition 8.21. The ribbon and split definitions are on pp. 42–44. Definition 8.16, Proposition 8.18 and Corollary 8.20 describe the partition counts.",
+        "path": "README.md",
+        "prior_credit": "Petrov and Scott posed the vanishing question in Problem 8.23. Their Proposition 8.18 proves that every composition occurs as z(pi) for a noncrossing set partition, which reduces vanishing to the image of the split map.",
+        "revision": "3e74b23207b4eafdf5bfec9d611fbc745543b65c",
+        "sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc"
+      },
+      "state": "preparing",
+      "target_digest": "956c34d43ae3a71b497cd6f0286936a92d311e3845c12cf296d286505833daa7"
+    }
+  }
 }
