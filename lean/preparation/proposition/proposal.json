@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$.",
+      "id": "word-domain",
+      "lean_fragment": "def YF (n : ℕ) (w : List ℕ) : Prop :=\n  (∀ a : ℕ, a ∈ w → a = 1 ∨ a = 2) ∧ w.sum = n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a word $w\\in YF_n$, let $h(w)$ count its twos. For $1\\le j\\le h(w)$, let $r_j(w)$ be the number of consecutive ones immediately after the $j$-th two, stopping at the next two or the end of the word.",
+      "id": "runs-after-twos",
+      "lean_fragment": "def oneRuns : List ℕ → List ℕ\n  | [] => [0]\n  | 2 :: rest => 0 :: oneRuns rest\n  | _ :: rest =>\n      let runs := oneRuns rest\n      (runs.headD 0 + 1) :: runs.tail",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a composition $\\kappa=(\\kappa_1,\\ldots,\\kappa_m)$ of $n$ into positive parts, form the two ribbon row compositions $A(\\kappa),B(\\kappa)$ from Definition 8.12. Use the weight-preserving reading of $B$. For $m=2p+1\\ge 5$, include $\\kappa_{2p+1}$ in the sum for its first part, so that $\\beta_1=1-p+\\sum_{j=1}^{p+1}\\kappa_{2j-1}$. This is the unique first part that preserves the weight with the other parts as printed. For example, $\\kappa=(1,1,1,1,1)$ gives $(u(\\kappa),v(\\kappa))=(221,122)$ as in Figure 8. Let $u(\\kappa)=\\operatorname{Fib}(A(\\kappa))$ and $v(\\kappa)=\\operatorname{Fib}(B(\\kappa))$, where $\\operatorname{Fib}$ is the inverse ribbon map of Definition 8.10.",
+      "id": "ribbon-split",
+      "lean_fragment": "def Fib (c : List ℕ) : List ℕ :=\n  if c.length ≤ 1 then List.replicate (c.headD 0) 1\n  else List.replicate (c.headD 0 - 1) 1 ++\n    (List.range (c.length - 1)).flatMap (fun j =>\n      [2] ++ List.replicate (c[j+1]! - (if j+2 = c.length then 1 else 2)) 1)\n\n/-- Definition 8.12, A, with one-based source coordinates shifted in the list. -/\ndef splitA (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]!, k[1]! + k[2]!]\n  else [k[0]!] ++\n    (List.range (p-1)).map (fun j => k[2*j+1]! + k[2*j+2]!) ++\n    [if m % 2 = 0 then k[2*p-1]! else k[2*p-1]! + k[2*p]!]\n\n/-- Definition 8.12, B, with the odd-length sum including the final odd-indexed part.\nThis preserves the weight as required by the definition and by Figure 8. -/\ndef splitB (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]! + k[2]!, k[1]!]\n  else [1 + ((List.range ((m + 1) / 2)).map (fun j => k[2*j]!)).sum - p] ++\n    (List.range (p-1)).map (fun j => 1 + k[2*j+1]!) ++ [k[2*p-1]!]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Arcs join consecutive elements of a block. An arc $(a,b)$ is active at $i$ if $a<i\\le b$. As in Eq. (8.1), $\\ell_k(\\pi)$ counts positions with $k$ active arcs, and $g_k(\\pi)$ counts positions whose block predecessor ranks $k$ among the active left endpoints in increasing order.",
+      "id": "active-arcs-and-ranks",
+      "lean_fragment": "def Arc {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (a b : Fin n) : Prop :=\n  a < b ∧ ∃ block ∈ pi.parts, a ∈ block ∧ b ∈ block ∧\n    ∀ c ∈ block, ¬ (a < c ∧ c < b)\n\n/-- Source noncrossing: no pair of arcs with interleaved endpoints. -/\ndef IsNoncrossing {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=\n  ∀ a b c d : Fin n, Arc pi a b → Arc pi c d → ¬ (a < c ∧ c < b ∧ b < d)\n\n/-- Active arcs immediately before i, represented by their left endpoints. -/\nnoncomputable def Gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : Finset (Fin n) :=\n  Finset.univ.filter (fun a => ∃ b : Fin n, Arc pi a b ∧ a < i ∧ i ≤ b)\n\n/-- Position, starting at one, of i's predecessor in the increasing active set.\nThe value is zero when i has no predecessor; g uses only non-first elements. -/\nnoncomputable def gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : ℕ :=\n  ((Gamma pi i).filter (fun a => ∃ b : Fin n, Arc pi b i ∧ a ≤ b)).card\n\n/-- Equation (8.1), ell_k. -/\nnoncomputable def ell {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n => (Gamma pi i).card = k)).card\n\n/-- Equation (8.1), g_k: closers or transients whose predecessor has rank k. -/\nnoncomputable def g {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n =>\n    (∃ a : Fin n, Arc pi a i) ∧ gamma pi i = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With $p$ the largest occupied level, $z(\\pi)$ is the list $\\ell_0,g_1,\\ell_1-g_1,\\ldots,g_p,\\ell_p-g_p$ with the final term omitted when it is zero.",
+      "id": "partition-composition",
+      "lean_fragment": "noncomputable def peak {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : ℕ :=\n  Finset.univ.sup (fun i : Fin n => (Gamma pi i).card)\n\n/-- Definition 8.16, with precisely the optional final zero deleted. -/\nnoncomputable def z {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : List ℕ :=\n  let p := peak pi\n  let zs := ell pi 0 :: (List.range p).flatMap (fun j =>\n    [g pi (j+1), ell pi (j+1) - g pi (j+1)])\n  if ell pi p = g pi p then zs.dropLast else zs",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $N(\\kappa)$ count the noncrossing partitions $\\pi$ of $\\{1,\\ldots,n\\}$ with $z(\\pi)=\\kappa$.",
+      "id": "composition-multiplicity",
+      "lean_fragment": "noncomputable def multiplicity (n : ℕ) (k : List ℕ) : ℕ :=\n  (Finset.univ.filter (fun pi : Finpartition (Finset.univ : Finset (Fin n)) =>\n    IsNoncrossing pi ∧ z pi = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Set $N_{u,v}=N(\\kappa)$ for the unique matching composition with $(u(\\kappa),v(\\kappa))=(u,v)$, and set $N_{u,v}=0$ when there is no match.",
+      "id": "matrix-entry",
+      "lean_fragment": "noncomputable def matrixEntry (n : ℕ) (u v : List ℕ) : ℕ :=\n  if h : ∃ k : Composition n, u = Fib (splitA k.blocks) ∧ v = Fib (splitB k.blocks)\n  then multiplicity n (Classical.choose h).blocks\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every $n\\ge 1$ and $u,v\\in YF_n$, the multiplicity $N_{u,v}$ vanishes exactly when $h(u)\\ne h(v)$ or there exists $1\\le j\\le\\min(h(u),h(v))$ such that $r_j(u)<r_j(v)$. The runs may have length zero, and the second condition has no index when either word contains no two.",
+      "id": "vanishing-criterion",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ u v : List ℕ, YF n u → YF n v →\n    (matrixEntry n u v = 0 ↔\n      u.count 2 ≠ v.count 2 ∨\n        ∃ j : ℕ, 1 ≤ j ∧ j ≤ u.count 2 ∧ j ≤ v.count 2 ∧\n          (oneRuns u)[j]! < (oneRuns v)[j]!)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3e74b23207b4eafdf5bfec9d611fbc745543b65c",
+  "reading": {
+    "en": {
+      "contribution": "The statement gives a criterion in terms of the number of twos and the lengths of the runs of ones after each two. The split uses the prescribed common weight and agrees with Figure Eight.",
+      "credit": "Leonid Petrov and Jeanne Scott posed the zero entry question in the last sentence of Problem Eight point Twenty Three. Their Proposition Eight point Eighteen shows that every composition is attained by the statistic of a noncrossing partition.",
+      "motivation": "Petrov and Scott ask for an exact description of the zero entries of the multiplicity matrix associated with Stieltjes moments. The answer identifies its support directly from the two Fibonacci words of a given weight.",
+      "statement": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$. For a word $w\\in YF_n$, let $h(w)$ count its twos. For $1\\le j\\le h(w)$, let $r_j(w)$ be the number of consecutive ones immediately after the $j$-th two, stopping at the next two or the end of the word.\n\nProve that for every $n\\ge 1$ and $u,v\\in YF_n$, the multiplicity $N_{u,v}$ vanishes exactly when $h(u)\\ne h(v)$ or there exists $1\\le j\\le\\min(h(u),h(v))$ such that $r_j(u)<r_j(v)$. The runs may have length zero, and the second condition has no index when either word contains no two.",
+      "title": "Petrov–Scott Problem 8.23 on vanishing Fibonacci multiplicities"
+    },
+    "zh": {
+      "contribution": "题面用两个词中字母二的个数，以及每个二之后的连续一的长度，刻画重数为零的充要条件。拆分采用原文规定的同权重解释，与图八一致。",
+      "credit": "列昂尼德·彼得罗夫与珍妮·斯科特在问题八点二十三的末句提出零项问题。他们在命题八点十八证明，每个有序分拆都由某个非交叉划分的统计量取得。",
+      "motivation": "彼得罗夫与斯科特在研究斯蒂尔切斯矩时提出了重数矩阵的零项问题。这个判据仅凭两个给定权重的斐波那契词即可确定矩阵支撑。",
+      "statement": "对每个整数 $n\\ge 1$，以 $YF_n$ 表示字母取自 $1,2$ 且字母和为 $n$ 的词的集合。对 $w\\in YF_n$，以 $h(w)$ 表示 $w$ 中字母 $2$ 的个数。对 $1\\le j\\le h(w)$，以 $r_j(w)$ 表示紧接在第 $j$ 个 $2$ 后的连续 $1$ 的个数，到下一个 $2$ 或词尾为止。\n\n证明对所有 $n\\ge 1$ 及 $u,v\\in YF_n$，重数 $N_{u,v}$ 为零的充要条件是 $h(u)\\ne h(v)$，或存在 $1\\le j\\le\\min(h(u),h(v))$ 使 $r_j(u)<r_j(v)$。连续段的长度可以为零，且任一词不含 $2$ 时第二个条件没有可取的下标。",
+      "title": "Petrov–Scott 问题 8.23 的斐波那契重数零项刻画"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-063528-15A1-PetrovScottFibonacciMultiplicityVanishing",
+  "review_scope": {
+    "boundary_cases": "Both all ones words at the same weight have an empty positive run range and match the one part composition. Exactly one word with no twos causes unequal counts. Consecutive twos and a final two allow zero length runs.",
+    "correspondence": {
+      "conclusion": "The entry is zero if and only if the two words have unequal numbers of twos or some common positive run index gives a shorter run of ones in the row word than in the column word.",
+      "correspondence": "The target uses finite partitions for the count, a positive composition witness of the same weight for a match, and bounded list indices for the run comparison. Its biconditional includes both directions of the requested vanishing criterion.",
+      "definitions": "Definitions 8.10, 8.12 and 8.13 give the two ribbon words. Section 8.1, Equation 8.1 and Definition 8.16 define the partition statistic. Corollary 8.20 and Definition 8.21 give the multiplicity and matrix entry.",
+      "hypotheses": "The weight is a positive integer and both words have that weight. Composition parts are positive and the partitions counted are noncrossing. No assumptions on parameters of a Stieltjes measure enter the counting definition.",
+      "reviewer": "site-review-jXw-t37_e2jGVpAxjovdQKqDmCM4t_UWc42JjN0Afis",
+      "scope": "The frozen proposition answers the expressly asked vanishing subquestion. The numerical computation in the preceding two sentences of Problem 8.23 and the dominance assertion of Conjecture 8.22 are separate scopes.",
+      "source_statement": "Problem 8.23, the final sentence on page 47 of arXiv version 2, asks for necessary and sufficient conditions for a multiplicity entry to vanish. The frozen statement gives an explicit criterion for precisely that question."
+    },
+    "dependencies": "Lemma 8.14 concerns the uniqueness of the matching composition. Proposition 8.18 supplies positivity of every composition multiplicity. The frozen split follows the weight declared in Definition 8.12 and the entries displayed in Figure 8.",
+    "domains": "Natural weights start at one. The word carrier is finite lists restricted to ones and twos of the specified digit sum. The partition carrier is the full finite ordered set obtained by shifting the paper's indices down by one.",
+    "nonvacuity": "At weight one the pair of single letter words has a matching composition. Figure 8 supplies both a nonzero entry in row 221 and column 122 and a zero entry in row 221 and column 212.",
+    "preparer": "site-publication-3e74b23207b4eafdf5bfec9d611fbc745543b65c",
+    "reviewer": "site-review-jXw-t37_e2jGVpAxjovdQKqDmCM4t_UWc42JjN0Afis",
+    "source_sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc",
+    "target_digest": "956c34d43ae3a71b497cd6f0286936a92d311e3845c12cf296d286505833daa7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Leonid Petrov",
+      "Jeanne Scott"
+    ],
+    "locator": "arXiv:2412.21126v2, §8.5, p. 47, Problem 8.23, final sentence, and Definition 8.21. The ribbon and split definitions are on pp. 42–44. Definition 8.16, Proposition 8.18 and Corollary 8.20 describe the partition counts.",
+    "path": "README.md",
+    "prior_credit": "Petrov and Scott posed the vanishing question in Problem 8.23. Their Proposition 8.18 proves that every composition occurs as z(pi) for a noncrossing set partition, which reduces vanishing to the image of the split map.",
+    "revision": "3e74b23207b4eafdf5bfec9d611fbc745543b65c",
+    "sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc"
+  },
+  "source_digest": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc",
+  "sources": {
+    "README.md": {
+      "sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.Enumerative.Composition\nimport Mathlib.Order.Partition.Finpartition\n\nopen scoped Classical\n\n/-- The source's words of weight n, using its existing List Nat carrier. -/\ndef YF (n : ℕ) (w : List ℕ) : Prop :=\n  (∀ a : ℕ, a ∈ w → a = 1 ∨ a = 2) ∧ w.sum = n\n\n/-- Inverse of the ribbon-row composition on its stated domain.\nThe one-row ribbon is the all-ones word; interior rows contribute a-2 ones. -/\ndef Fib (c : List ℕ) : List ℕ :=\n  if c.length ≤ 1 then List.replicate (c.headD 0) 1\n  else List.replicate (c.headD 0 - 1) 1 ++\n    (List.range (c.length - 1)).flatMap (fun j =>\n      [2] ++ List.replicate (c[j+1]! - (if j+2 = c.length then 1 else 2)) 1)\n\n/-- Definition 8.12, A, with one-based source coordinates shifted in the list. -/\ndef splitA (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]!, k[1]! + k[2]!]\n  else [k[0]!] ++\n    (List.range (p-1)).map (fun j => k[2*j+1]! + k[2*j+2]!) ++\n    [if m % 2 = 0 then k[2*p-1]! else k[2*p-1]! + k[2*p]!]\n\n/-- Definition 8.12, B, with the odd-length sum including the final odd-indexed part.\nThis preserves the weight as required by the definition and by Figure 8. -/\ndef splitB (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]! + k[2]!, k[1]!]\n  else [1 + ((List.range ((m + 1) / 2)).map (fun j => k[2*j]!)).sum - p] ++\n    (List.range (p-1)).map (fun j => 1 + k[2*j+1]!) ++ [k[2*p-1]!]\n\n/-- Consecutive elements of a block, hence an arc in the source drawing. -/\ndef Arc {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (a b : Fin n) : Prop :=\n  a < b ∧ ∃ block ∈ pi.parts, a ∈ block ∧ b ∈ block ∧\n    ∀ c ∈ block, ¬ (a < c ∧ c < b)\n\n/-- Source noncrossing: no pair of arcs with interleaved endpoints. -/\ndef IsNoncrossing {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=\n  ∀ a b c d : Fin n, Arc pi a b → Arc pi c d → ¬ (a < c ∧ c < b ∧ b < d)\n\n/-- Active arcs immediately before i, represented by their left endpoints. -/\nnoncomputable def Gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : Finset (Fin n) :=\n  Finset.univ.filter (fun a => ∃ b : Fin n, Arc pi a b ∧ a < i ∧ i ≤ b)\n\n/-- Position, starting at one, of i's predecessor in the increasing active set.\nThe value is zero when i has no predecessor; g uses only non-first elements. -/\nnoncomputable def gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : ℕ :=\n  ((Gamma pi i).filter (fun a => ∃ b : Fin n, Arc pi b i ∧ a ≤ b)).card\n\n/-- Equation (8.1), ell_k. -/\nnoncomputable def ell {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n => (Gamma pi i).card = k)).card\n\n/-- Equation (8.1), g_k: closers or transients whose predecessor has rank k. -/\nnoncomputable def g {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n =>\n    (∃ a : Fin n, Arc pi a i) ∧ gamma pi i = k)).card\n\n/-- Maximum occupied level; n is positive in the target. -/\nnoncomputable def peak {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : ℕ :=\n  Finset.univ.sup (fun i : Fin n => (Gamma pi i).card)\n\n/-- Definition 8.16, with precisely the optional final zero deleted. -/\nnoncomputable def z {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : List ℕ :=\n  let p := peak pi\n  let zs := ell pi 0 :: (List.range p).flatMap (fun j =>\n    [g pi (j+1), ell pi (j+1) - g pi (j+1)])\n  if ell pi p = g pi p then zs.dropLast else zs\n\n/-- Corollary 8.20: count the noncrossing partitions with composition k. -/\nnoncomputable def multiplicity (n : ℕ) (k : List ℕ) : ℕ :=\n  (Finset.univ.filter (fun pi : Finpartition (Finset.univ : Finset (Fin n)) =>\n    IsNoncrossing pi ∧ z pi = k)).card\n\n/-- Definition 8.21: the unique matching composition, or zero.\nThe row and column indices of the matrix both have weight n. -/\nnoncomputable def matrixEntry (n : ℕ) (u v : List ℕ) : ℕ :=\n  if h : ∃ k : Composition n, u = Fib (splitA k.blocks) ∧ v = Fib (splitB k.blocks)\n  then multiplicity n (Classical.choose h).blocks\n  else 0\n\n/-- The numbers of consecutive ones before, between and after the twos.\nThe initial run and the runs immediately after twos may be empty. -/\ndef oneRuns : List ℕ → List ℕ\n  | [] => [0]\n  | 2 :: rest => 0 :: oneRuns rest\n  | _ :: rest =>\n      let runs := oneRuns rest\n      (runs.headD 0 + 1) :: runs.tail\n\n/-- Problem 8.23, vanishing subquestion. Run zero is before the first two. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ u v : List ℕ, YF n u → YF n v →\n    (matrixEntry n u v = 0 ↔\n      u.count 2 ≠ v.count 2 ∨\n        ∃ j : ℕ, 1 ≤ j ∧ j ≤ u.count 2 ∧ j ≤ v.count 2 ∧\n          (oneRuns u)[j]! < (oneRuns v)[j]!)\n",
+    "state": "preparing",
+    "target_digest": "956c34d43ae3a71b497cd6f0286936a92d311e3845c12cf296d286505833daa7"
+  },
+  "target_id": "proposition"
+}
