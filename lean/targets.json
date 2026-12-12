@@ -24,6 +24,30 @@
           "value": "这一充要条件在任意权重下直接由两个词确定 Stieltjes 矩重数矩阵的所有非零项。"
         }
       },
+      "review": {
+        "boundary_cases": "Both all ones words at the same weight have an empty positive run range and match the one part composition. Exactly one word with no twos causes unequal counts. Consecutive twos and a final two allow zero length runs.",
+        "correspondence": {
+          "conclusion": "The entry is zero if and only if the two words have unequal numbers of twos or some common positive run index gives a shorter run of ones in the row word than in the column word.",
+          "correspondence": "The target uses finite partitions for the count, a positive composition witness of the same weight for a match, and bounded list indices for the run comparison. Its biconditional includes both directions of the requested vanishing criterion.",
+          "definitions": "Definitions 8.10, 8.12 and 8.13 give the two ribbon words. Section 8.1, Equation 8.1 and Definition 8.16 define the partition statistic. Corollary 8.20 and Definition 8.21 give the multiplicity and matrix entry.",
+          "hypotheses": "The weight is a positive integer and both words have that weight. Composition parts are positive and the partitions counted are noncrossing. No assumptions on parameters of a Stieltjes measure enter the counting definition.",
+          "reviewer": "site-review-jXw-t37_e2jGVpAxjovdQKqDmCM4t_UWc42JjN0Afis",
+          "scope": "The frozen proposition answers the expressly asked vanishing subquestion. The numerical computation in the preceding two sentences of Problem 8.23 and the dominance assertion of Conjecture 8.22 are separate scopes.",
+          "source_statement": "Problem 8.23, the final sentence on page 47 of arXiv version 2, asks for necessary and sufficient conditions for a multiplicity entry to vanish. The frozen statement gives an explicit criterion for precisely that question."
+        },
+        "dependencies": "Lemma 8.14 concerns the uniqueness of the matching composition. Proposition 8.18 supplies positivity of every composition multiplicity. The frozen split follows the weight declared in Definition 8.12 and the entries displayed in Figure 8.",
+        "domains": "Natural weights start at one. The word carrier is finite lists restricted to ones and twos of the specified digit sum. The partition carrier is the full finite ordered set obtained by shifting the paper's indices down by one.",
+        "evidence": {
+          "audit_sha256": "fe5c8b48f5e5324eaf465a99309a093ace48c7d0266fbb0fda2f878a41e25fae",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ec9bb1c9ee05c1c91331e59cf781fa1e27decc48af61c87366095e8e08ac035e"
+        },
+        "nonvacuity": "At weight one the pair of single letter words has a matching composition. Figure 8 supplies both a nonzero entry in row 221 and column 122 and a zero entry in row 221 and column 212.",
+        "preparer": "site-publication-3e74b23207b4eafdf5bfec9d611fbc745543b65c",
+        "reviewer": "site-review-jXw-t37_e2jGVpAxjovdQKqDmCM4t_UWc42JjN0Afis",
+        "source_sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc",
+        "target_digest": "956c34d43ae3a71b497cd6f0286936a92d311e3845c12cf296d286505833daa7"
+      },
       "source": {
         "authors": [
           "Leonid Petrov",
@@ -35,7 +59,7 @@
         "revision": "3e74b23207b4eafdf5bfec9d611fbc745543b65c",
         "sha256": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "956c34d43ae3a71b497cd6f0286936a92d311e3845c12cf296d286505833daa7"
     }
   }

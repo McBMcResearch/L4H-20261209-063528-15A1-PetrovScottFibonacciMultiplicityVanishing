@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Weight one permits the word consisting of one letter one. The empty list has weight zero and cannot occur under the target hypotheses.",
+      "clause": "word-domain",
+      "conclusion": "Every pair of Fibonacci words of each positive weight is included by the two universal list binders and their word predicates.",
+      "definitions": "The word predicate requires each list letter to be one or two and requires the list sum to equal the weight.",
+      "dependencies": "The word carrier uses list membership and summation in Mathlib. The paper's letter sum agrees with this arithmetic.",
+      "hypotheses": "The same weight is supplied to the row and column word predicates. The paper defines the word weights this way in Section 2.1.",
+      "nonvacuity": "For each permitted weight the word of that many ones supplies a member of the domain for either matrix index.",
+      "quantifiers": "The outer quantifier of the target ranges over natural numbers and the positive weight hypothesis restricts them to the positive integers.",
+      "scope_and_credit": "Petrov and Scott define the weight in Sections 1.2 and 2.1 and use words of common weight in Definition 8.21.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initial run is at index zero. Consecutive twos give an empty intervening run and a final two gives an empty terminal run.",
+      "clause": "runs-after-twos",
+      "conclusion": "Index one gives the run after the first two, and the index equal to the number of twos gives the final run.",
+      "definitions": "The recursive list starts with the initial run. Reading a two starts a new empty run, and reading a one adds to the current run.",
+      "dependencies": "Definition 8.10 decomposes the word into runs. Its initial run has a different index convention from the positive indices in this target.",
+      "hypotheses": "The word predicate restricts the recursive branch for a letter other than two to actual ones for every target input.",
+      "nonvacuity": "The word 212 has one one after its first two and zero ones after its second, so the two run indices can distinguish position.",
+      "quantifiers": "The construction applies to every word, with the subsequent comparison ranging only over positive indices of runs after twos.",
+      "scope_and_credit": "Petrov and Scott supply the ribbon and hike conventions. The after-two indexing is stated explicitly in the frozen question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Lengths one and two use the composition itself. Length three has its own branch, and the odd sum adjustment applies starting at length five.",
+      "clause": "ribbon-split",
+      "conclusion": "The split gives the two words in row and column order. In the odd case the first column ribbon row includes the last odd part to preserve the required weight.",
+      "definitions": "For multiple rows the inverse ribbon map subtracts one from each end row length and two from each interior row length to obtain its run. A single row gives only ones.",
+      "dependencies": "The last odd part is forced by the declared total weight when all other rows retain their printed values. The first row is positive under the composition hypothesis.",
+      "hypotheses": "The split acts on positive composition parts. The interior rows have size at least two, so the natural subtractions preserve the prescribed run lengths.",
+      "nonvacuity": "At weight five the composition with five unit parts gives words 221 and 122, matching a nonzero cell in Figure 8.",
+      "quantifiers": "Every positive composition of the fixed positive weight is in scope, with the two split lengths determined by the number of parts.",
+      "scope_and_credit": "Definitions 8.10, 8.12 and 8.13 belong to Petrov and Scott. The explicit reading of the odd sum follows their weight and Figure 8.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the least position there are no active arcs. Singletons and openers have no predecessor and contribute to level counts alone.",
+      "clause": "active-arcs-and-ranks",
+      "conclusion": "The level count uses the number of active arcs. The rank count uses the one-based rank of the block predecessor among the active left endpoints.",
+      "definitions": "The arc endpoints are consecutive in a common block. Noncrossing excludes interleavings and the active endpoint set is ordered by the left endpoints.",
+      "dependencies": "The order-preserving shift to the finite Lean index set preserves all strict and weak inequalities. Each left endpoint has at most one outgoing arc.",
+      "hypotheses": "An arc is active strictly after its left endpoint and through its right endpoint. A position counted by the rank statistic must have a block predecessor.",
+      "nonvacuity": "A block with two elements gives an active arc at its second position and contributes a position of predecessor rank one.",
+      "quantifiers": "The source statistics run over all positions of the finite ordered set and count using a fixed partition and a fixed level or predecessor rank.",
+      "scope_and_credit": "Section 8.1 and Equation 8.1 of the paper define the active set and statistics. The paper restricts predecessor ranks to closers and transients.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When the maximum level is zero, every block is a singleton. The initial level count is the positive weight, so the list remains the one part composition.",
+      "clause": "partition-composition",
+      "conclusion": "The expression computes the stated partition statistic. The last difference is omitted precisely when the last rank and level counts are equal.",
+      "definitions": "The list starts with the level zero count and appends the rank count and the difference from the level count at each positive level.",
+      "dependencies": "Equation 8.1 and Remark 8.1 identify the counts. Definition 8.16 supplies the alternating order and the rule for deleting the final part.",
+      "hypotheses": "In a noncrossing partition the block predecessor is the largest active endpoint at a closer or transient, as in Remark 8.1. This makes each counted rank equal its position's level.",
+      "nonvacuity": "At weight three the single block partition and the all singleton partition exercise the two final term cases. The resulting parts have the prescribed total weight.",
+      "quantifiers": "For each noncrossing partition at positive weight, the maximum occupied level is taken over the entire finite set of positions.",
+      "scope_and_credit": "Petrov and Scott define this statistic before proving surjectivity in Proposition 8.18, which is used later for positivity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At weight one the singleton partition gives the one part composition. The same all singleton construction gives a witness for the one part composition at any positive weight.",
+      "clause": "composition-multiplicity",
+      "conclusion": "Cardinality of the filtered set implements the multiplicity in Corollary 8.20 and retains every matching partition.",
+      "definitions": "The filtered finite set retains exactly the noncrossing partitions whose composition list equals the specified composition.",
+      "dependencies": "The finite partition carrier is built on the full index set. The tests in its filter are the crossing condition and the full statistic list equality.",
+      "hypotheses": "The matrix uses this count with a genuine positive composition of the same weight. The cardinality is a natural number.",
+      "nonvacuity": "Proposition 8.18 ensures a partition witnessing every positive composition, so a matching composition yields positive multiplicity.",
+      "quantifiers": "The count runs over every set partition of the fixed finite ground set. A candidate composition is fixed when the filter is evaluated.",
+      "scope_and_credit": "Corollary 8.20 identifies this count as the multiplicity and Section 8.5 invokes Proposition 8.18 for positivity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The equal all ones pair matches the one part composition. A pair with different numbers of twos cannot be supplied by two split ribbons of the same row count.",
+      "clause": "matrix-entry",
+      "conclusion": "An entry is the count for the matching composition if it exists and is zero in the unmatched case, as in Definition 8.21.",
+      "definitions": "The two equalities match the row word to the first split and the column word to the second split. The matrix returns the associated count.",
+      "dependencies": "The uniqueness follows from the injective split described in Lemma 8.14 and retained by the weight-preserving formula. Positivity comes from Proposition 8.18.",
+      "hypotheses": "The source gives a unique match when one exists. The frozen definition selects an existing witness using classical choice.",
+      "nonvacuity": "Figure 8 contains a matching pair in row 221 and column 122 and an unmatched pair in row 221 and column 212.",
+      "quantifiers": "The count is evaluated for a row and column of the same fixed weight. The matching witness ranges over all compositions of that weight.",
+      "scope_and_credit": "Definition 8.21 fixes both matrix coordinates and their order. Conjecture 8.22 imposes restrictions on another formalized reading of the same split.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When both counts are zero there is no positive run witness. A terminal run of length zero can be compared at the last permitted index.",
+      "clause": "vanishing-criterion",
+      "conclusion": "Zero is equivalent to unequal counts of twos or a shorter run in the row word at some common positive index. The strict comparison and its orientation agree in both languages.",
+      "definitions": "The count of twos gives the hike. The positive indices in the run list start at the first two and may go through the last two.",
+      "dependencies": "The written derivation uses Proposition 8.18 to reduce nonvanishing to split membership and inverts the weight-preserving split by the trailing run comparisons.",
+      "hypotheses": "The word predicates give the same sum and restrict the alphabet. The inequalities on the witness guarantee both accesses refer to existing runs.",
+      "nonvacuity": "In Figure 8 row 221 and column 212 have the same hike and the first run is shorter in the row, giving a zero cell. Row 221 and column 122 give a nonzero cell.",
+      "quantifiers": "The entire biconditional is universally quantified over positive weights and two words of the same weight. The run witness is existential over their common positive indices.",
+      "scope_and_credit": "Problem 8.23 explicitly asks for this biconditional in its final sentence. The previous sentences request numerical multiplicities as a separate question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ec9bb1c9ee05c1c91331e59cf781fa1e27decc48af61c87366095e8e08ac035e",
+  "repository": "lean4human/L4H-20261209-063528-15A1-PetrovScottFibonacciMultiplicityVanishing",
+  "reviewer_operation": "site-review-jXw-t37_e2jGVpAxjovdQKqDmCM4t_UWc42JjN0Afis",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The authors expressly ask for necessary and sufficient conditions in the last sentence of Problem 8.23 on page 47. For all positive weights, the frozen proposition gives both directions using the full same-weight word domain and the definitions of a ribbon split, a noncrossing partition count and a matrix entry. It uses the weight-preserving reading of the odd-length split, corroborated by Figure 8. The preceding numerical question is a distinct registered scope and every obligation of the vanishing question is covered by the clauses below.",
+  "source_digest": "a6a88630bdf9d62a1f42dde83558c3d0ff26a57af3436d3632a019756e7055cc",
+  "target_id": "proposition"
+}
